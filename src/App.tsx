@@ -48,11 +48,17 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
   }, [currentOwner, loadBusinessData]);
 
   const businessId = useBusinessStore(s => s.business?.id);
+  const subscribeToAppointments = useAppointmentsStore(s => s.subscribeToAppointments);
+
   useEffect(() => {
     if (businessId) {
       loadAppointments(businessId);
+      
+      // Ativa sincronização Realtime
+      const unsubscribe = subscribeToAppointments(businessId);
+      return () => unsubscribe();
     }
-  }, [businessId, loadAppointments]);
+  }, [businessId, loadAppointments, subscribeToAppointments]);
 
   return <>{children}</>;
 }

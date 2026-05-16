@@ -24,7 +24,7 @@ export default function AppointmentsPage() {
   const [statusFilter, setStatusFilter] = useState<AppointmentStatus | 'all'>('all');
   const [dateFilter, setDateFilter] = useState('');
   const [showFilters, setShowFilters] = useState(false);
-  const services = business?.services ?? [];
+  const services = useMemo(() => business?.services ?? [], [business?.services]);
 
   const filtered = useMemo(() => {
     let result = [...appointments].sort((a, b) => {

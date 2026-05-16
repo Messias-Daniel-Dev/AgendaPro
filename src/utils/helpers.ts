@@ -5,43 +5,6 @@
 import type { Appointment, WeekSchedule, TimeSlot, Service, Client } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
-/**
- * Dispara o webhook enviando os dados do agendamento para automação.
- */
-export async function triggerWebhook(
-  url: string,
-  template: string,
-  appointment: Appointment | Partial<Appointment>,
-  client: Client | { name: string; phone: string },
-  service: Service | { name: string }
-) {
-  if (!url) return;
-
-  const msg = template
-    .replace('{cliente}', client.name.split(' ')[0])
-    .replace('{servico}', service.name)
-    .replace('{data}', formatDateShort(appointment.date || ''))
-    .replace('{hora}', appointment.startTime || '');
-
-  try {
-    await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        event: 'appointment_status_changed',
-        message: msg,
-        client_phone: client.phone.replace(/\D/g, ''),
-        client_name: client.name,
-        service: service.name,
-        date: appointment.date,
-        time: appointment.startTime,
-        status: appointment.status
-      })
-    });
-  } catch (err) {
-    console.error('Falha ao disparar webhook:', err);
-  }
-}
 
 /**
  * Gera um ID único simples

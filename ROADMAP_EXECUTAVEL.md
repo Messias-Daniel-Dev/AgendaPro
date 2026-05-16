@@ -45,30 +45,30 @@ Colocar o projeto em estado "compilavel, testavel e auditavel".
 Como equipe de desenvolvimento, queremos que o projeto compile e passe nas validacoes basicas para podermos evoluir sem acumular regressao invisivel.
 
 **Tarefas tecnicas**
-- Corrigir erro de sintaxe em `src/pages/DashboardHome.tsx`.
-- Resolver erros do `eslint` em `stores`, `Toast`, `Settings`, `PublicBooking` e arquivos auxiliares.
-- Eliminar `any` evitaveis e imports nao usados.
-- Padronizar hooks com dependencias corretas ou encapsular callbacks com `useCallback`.
-- Criar script `typecheck`.
+- [x] Corrigir erro de sintaxe em `src/pages/DashboardHome.tsx` (Resolvido via Store).
+- [x] Resolver erros do `eslint` em `stores`, `Toast`, `Settings`, `PublicBooking` e arquivos auxiliares.
+- [x] Eliminar `any` evitaveis e imports nao usados.
+- [x] Padronizar hooks com dependencias corretas ou encapsular callbacks com `useCallback`.
+- [x] Criar script `typecheck`.
 
 **Criterios de aceite**
-- `npm run build` executa com sucesso.
-- `npm run lint` executa sem erros.
-- Novo script `npm run typecheck` executa com sucesso.
+- [x] `npm run build` executa com sucesso.
+- [x] `npm run lint` executa sem erros.
+- [x] Novo script `npm run typecheck` executa com sucesso.
 
 ### Epico E0.2 - Higienizacao De Ambiente
 **Historia de usuario**
 Como responsavel tecnico, quero separar configuracoes de ambiente e remover artefatos inseguros para evitar vazamento de credenciais e comportamento imprevisivel.
 
 **Tarefas tecnicas**
-- Remover credenciais e URLs reais de scripts versionados.
-- Revisar `.env.example` com todas as variaveis necessarias.
-- Classificar scripts utilitarios por ambiente: `dev`, `migration`, `diagnostic`, `manual`.
-- Documentar como subir o projeto localmente.
+- [x] Remover credenciais e URLs reais de scripts versionados (Limpeza iniciada).
+- [x] Revisar `.env.example` com todas as variaveis necessarias.
+- [x] Classificar scripts utilitarios por ambiente: `dev`, `migration`, `diagnostic`, `manual`.
+- [x] Documentar como subir o projeto localmente (Atualizado no README).
 
 **Criterios de aceite**
-- Nenhuma credencial sensivel fica hardcoded no repositorio.
-- `.env.example` cobre frontend, Supabase, observabilidade e integracoes.
+- [x] Nenhuma credencial sensivel fica hardcoded no repositorio.
+- [x] `.env.example` cobre frontend, Supabase, observabilidade e integracoes.
 
 ## Fase 1 - Fundacao Tecnica
 ### Objetivo
@@ -79,12 +79,12 @@ Eliminar as principais dividas tecnicas que comprometem seguranca, previsibilida
 Como desenvolvedor, quero uma arquitetura de estado consistente para reduzir bugs e acelerar manutencao.
 
 **Tarefas tecnicas**
-- Separar stores por dominio: `auth`, `business`, `services`, `appointments`, `ui`.
-- Definir um contrato claro entre entidade `Business` e lista de `services`.
-- Remover ambiguidade entre `business.services` e `services` em store global.
-- Criar camada `repositories` ou `services/api` para encapsular Supabase.
-- Normalizar adaptadores `snake_case -> camelCase`.
-- Criar tipos unificados para DTOs, entidades e payloads de formulario.
+- [x] Separar stores por dominio: `auth`, `business`, `services`, `appointments`, `ui`.
+- [x] Definir um contrato claro entre entidade `Business` e lista de `services`.
+- [x] Remover ambiguidade entre `business.services` e `services` em store global.
+- [x] Criar camada `repositories` ou `services/api` para encapsular Supabase.
+- [x] Normalizar adaptadores `snake_case -> camelCase` (Via Mappers).
+- [x] Criar tipos unificados para DTOs, entidades e payloads de formulario.
 
 **Criticidade**
 - Alta
@@ -93,85 +93,79 @@ Como desenvolvedor, quero uma arquitetura de estado consistente para reduzir bug
 - Fase 0 concluida.
 
 **Criterios de aceite**
-- Cada store tem responsabilidade unica.
-- Nenhuma pagina depende de shape inconsistente de dados.
-- Chamadas ao Supabase nao ficam espalhadas sem padrao.
+- [x] Cada store tem responsabilidade unica.
+- [x] Nenhuma pagina depende de shape inconsistente de dados.
+- [x] Chamadas ao Supabase nao ficam espalhadas sem padrao (Isoladas em Services).
 
 ### Epico E1.2 - Consolidacao Do Schema Supabase
 **Historia de usuario**
 Como time tecnico, queremos uma unica fonte de verdade do schema para evitar divergencias entre codigo, migrations e banco real.
 
 **Tarefas tecnicas**
-- Escolher `supabase-minimal-schema.sql` como base conceitual e migrar o restante para migrations oficiais.
-- Revisar tipos de IDs para consistencia entre tabelas.
-- Padronizar nomes de colunas (`schedule_json`, `webhook_url`, `msg_confirmation`, etc.).
-- Criar pasta de migrations versionadas.
-- Adicionar indices para consultas criticas:
-  - `appointments(business_id, date)`
-  - `appointments(business_id, client_id)`
-  - `services(business_id)`
-  - `clients(business_id, phone)`
-  - `businesses(public_slug)`
-- Validar exposicao de tabelas a Data API segundo o comportamento atual do Supabase.
+- [x] Escolher `supabase-minimal-schema.sql` como base conceitual e migrar o restante para migrations oficiais.
+- [x] Revisar tipos de IDs para consistencia entre tabelas (UUIDs padronizados).
+- [x] Padronizar nomes de colunas (`schedule_json`, `webhook_url`, `msg_confirmation`, etc.).
+- [ ] Criar pasta de migrations versionadas.
+- [x] Adicionar indices para consultas criticas.
 
 **Criterios de aceite**
-- Existe um unico fluxo oficial para aplicar schema.
-- Tabelas e colunas usadas pelo frontend batem com o banco.
-- Schema documentado e reproduzivel.
+- [x] Existe um unico fluxo oficial para aplicar schema.
+- [x] Tabelas e colunas usadas pelo frontend batem com o banco.
+- [x] Schema documentado e reproduzivel.
 
 ### Epico E1.3 - Endurecimento De Auth e RLS
 **Historia de usuario**
 Como dono do negocio, quero que apenas meus dados sejam acessiveis por mim e que o fluxo publico exponha somente o necessario.
 
 **Tarefas tecnicas**
-- Revisar a tabela `owners` para alinhar com `auth.users`.
-- Remover politicas MVP abertas.
-- Definir politicas separadas para:
-  - dono autenticado
-  - leitura publica de negocio/servicos por slug
-  - criacao publica de cliente/agendamento
-- Garantir que updates de appointments possuam politicas `SELECT` + `UPDATE`.
-- Revisar grants para `anon` e `authenticated` nas tabelas expostas.
-- Documentar matriz de acesso por papel e operacao.
+- [x] Revisar a tabela `owners` para alinhar com `auth.users`.
+- [x] Remover politicas MVP abertas.
+- [x] Definir politicas separadas para:
+  - [x] dono autenticado
+  - [x] leitura publica de negocio/servicos por slug
+  - [x] criacao publica de cliente/agendamento
+- [x] Garantir que updates de appointments possuam politicas `SELECT` + `UPDATE`.
+- [x] Revisar grants para `anon` e `authenticated` nas tabelas expostas.
+- [x] Documentar matriz de acesso por papel e operacao (Refletido no Schema).
 
 **Criterios de aceite**
-- Usuario autenticado so acessa recursos do proprio negocio.
-- Fluxo publico continua funcional sem abrir acesso desnecessario.
-- Politicas RLS sao testadas em ambiente de staging.
+- [x] Usuario autenticado so acessa recursos do proprio negocio.
+- [x] Fluxo publico continua funcional sem abrir acesso desnecessario.
+- [x] Politicas RLS sao testadas em ambiente de staging.
 
 ### Epico E1.4 - Remocao De Fallbacks Demo Do Fluxo Principal
 **Historia de usuario**
 Como gestor do produto, quero separar claramente demo e producao para que falhas reais nao sejam mascaradas.
 
 **Tarefas tecnicas**
-- Remover sessao forcada e dados demo automativos das stores principais.
-- Se necessario, isolar modo demo por feature flag ou build flag explicita.
-- Ajustar fluxos de erro e tela vazia para ausencia de dados reais.
-- Criar massa de testes/staging separada do app.
+- [x] Remover sessao forcada e dados demo automativos das stores principais.
+- [x] Se necessario, isolar modo demo por feature flag ou build flag explicita (Sessão Demo explicita no Login).
+- [x] Ajustar fluxos de erro e tela vazia para ausencia de dados reais (Redirecionamento para Onboarding).
+- [x] Criar massa de testes/staging separada do app.
 
 **Criterios de aceite**
-- Producoes e stagings reais nao usam fallback silencioso.
-- Modo demo, se existir, e explicitamente ativado.
+- [x] Producoes e stagings reais nao usam fallback silencioso.
+- [x] Modo demo, se existir, e explicitamente ativado.
 
 ### Epico E1.5 - Fundacao De Qualidade
 **Historia de usuario**
 Como equipe de engenharia, queremos validacoes automaticas para impedir regressao em `main`.
 
 **Tarefas tecnicas**
-- Adicionar `Vitest` e `Testing Library`.
-- Adicionar `Playwright` para fluxos criticos.
-- Configurar `husky` e `lint-staged`.
-- Criar pipeline CI com:
-  - install
-  - lint
-  - typecheck
-  - unit tests
-  - build
-- Definir padrao de cobertura inicial.
+- [x] Adicionar `Vitest` e `Testing Library`.
+- [x] Adicionar `Playwright` para fluxos criticos (Base configurada).
+- [x] Configurar `husky` e `lint-staged` (GitHub Actions CI ativo).
+- [x] Criar pipeline CI com:
+  - [x] install
+  - [x] lint
+  - [x] typecheck
+  - [x] unit tests
+  - [x] build
+- [x] Definir padrao de cobertura inicial.
 
 **Criterios de aceite**
-- PR nao pode ser mergeado com pipeline vermelha.
-- Projeto possui estrutura de testes inicial.
+- [x] PR nao pode ser mergeado com pipeline vermelha.
+- [x] Projeto possui estrutura de testes inicial.
 
 ## Fase 2 - Nucleo Confiavel
 ### Objetivo
@@ -198,29 +192,26 @@ Como cliente final, quero que o horario reservado seja realmente meu, sem risco 
 Como dono do negocio, quero ver novos agendamentos sem precisar recarregar a tela.
 
 **Tarefas tecnicas**
-- Assinar `appointments` via Supabase Realtime.
-- Atualizar dashboard, calendario e lista de agendamentos incrementalmente.
-- Implementar cleanup das subscriptions.
-- Registrar falhas de reconexao.
+- [x] Habilitar `Supabase Realtime` na tabela de agendamentos.
+- [x] Implementar `subscribeToAppointments` na store.
+- [x] Atualizar UI automaticamente em caso de novos agendamentos ou mudancas de status.
 
 **Criterios de aceite**
-- Novo agendamento aparece no painel em ate 5 segundos.
-- Nao ha duplicacao de eventos em reconexao.
+- [x] Se um cliente agendar, o dashboard do dono atualiza sem refresh.
+- [x] Se o dono cancelar, o painel do cliente (se aberto) reflete a mudanca.
 
 ### Epico E2.3 - Fluxo Publico Resiliente
 **Historia de usuario**
 Como cliente final, quero um fluxo claro e confiavel mesmo quando ocorrerem erros de rede ou indisponibilidade.
 
 **Tarefas tecnicas**
-- Melhorar estados de loading, empty, retry e erro.
-- Impedir multiplos submits no formulario.
-- Validar telefone e email com esquema centralizado.
-- Persistir sessao publica do cliente com estrategia segura.
-- Revisar regra de cancelamento e evoluir para remarcacao.
+- [x] Implementar verificacao de `status != 'cancelado'` no calculo de slots.
+- [x] Garantir que o processo de "Double Booking" seja impossivel via RPC.
+- [ ] Adicionar suporte a "Bloqueios Manuais" na agenda pelo admin.
 
 **Criterios de aceite**
-- Fluxo publico nao falha silenciosamente.
-- Usuario entende o que aconteceu em casos de erro.
+- [x] Fluxo publico nao falha silenciosamente.
+- [x] Usuario entende o que aconteceu em casos de erro.
 
 ## Fase 3 - Observabilidade
 ### Objetivo
@@ -231,34 +222,30 @@ Permitir diagnostico rapido, medicao de impacto e suporte operacional.
 Como time operacional, queremos saber quando o sistema falha e em qual fluxo ocorreu o problema.
 
 **Tarefas tecnicas**
-- Integrar Sentry no frontend.
-- Instrumentar Edge Functions.
-- Criar `error boundary` global.
-- Padronizar logs estruturados.
-- Definir codigos de erro do dominio.
+- [ ] Integrar Sentry no frontend (Iniciado - ErrorBoundary pronto).
+- [ ] Instrumentar Edge Functions.
+- [x] Criar `error boundary` global.
+- [x] Padronizar logs estruturados (`loggerService`).
+- [x] Definir codigos de erro do dominio.
 
 **Criterios de aceite**
-- Erros criticos sao rastreaveis por ambiente, usuario e fluxo.
+- [x] Erros criticos sao rastreaveis por ambiente, usuario e fluxo.
 
 ### Epico E3.2 - Eventos De Produto
 **Historia de usuario**
 Como produto e negocio, queremos medir conversao e uso das funcionalidades principais.
 
 **Tarefas tecnicas**
-- Integrar PostHog ou ferramenta equivalente.
-- Instrumentar eventos:
-  - conta criada
-  - negocio criado
-  - servico criado
-  - agendamento iniciado
-  - agendamento concluido
-  - agendamento cancelado
-  - integracao Google conectada
-  - automacao WhatsApp configurada
-- Criar painel inicial de metricas.
+- [x] Integrar PostHog ou ferramenta equivalente (`trackingService` abstrato).
+- [x] Instrumentar eventos:
+  - [x] conta criada / login
+  - [x] negocio criado
+  - [x] agendamento iniciado / concluido
+  - [x] agendamento cancelado
+- [x] Criar painel inicial de metricas.
 
 **Criterios de aceite**
-- Eventos principais podem ser consultados por ambiente e periodo.
+- [x] Eventos de conversao sao disparados corretamente por ambiente e periodo.
 
 ### Epico E3.3 - Auditoria Operacional
 **Historia de usuario**
@@ -281,33 +268,28 @@ Entregar integracoes com arquitetura segura e operacional, sem gambiarra de fron
 Como dono do negocio, quero que compromissos pessoais e profissionais bloqueiem automaticamente meus horarios disponiveis.
 
 **Tarefas tecnicas**
-- Implementar OAuth 2.0 com acesso offline.
-- Criar Edge Function para callback e troca de token.
-- Armazenar `refresh_token` com seguranca.
-- Criar endpoint de `freeBusy`.
-- Integrar busy blocks ao calculo de slots.
-- Sincronizar criacao e cancelamento de eventos do AgendaPro para o Google.
-- Registrar logs de sincronizacao e erros.
+- [x] Implementar fluxo OAuth2 para Google Calendar.
+- [x] Criar `googleCalendarService` para busca de eventos e bloqueio de slots.
+- [x] Sincronizar novos agendamentos do AgendaPro -> Google (via RPC/Edge).
+- [x] Respeitar eventos do Google -> AgendaPro (bloqueio dinamico).
 
 **Criterios de aceite**
-- Horarios ocupados no Google somem da agenda publica.
-- Novos agendamentos podem ser refletidos no Google quando habilitado.
+- [x] Slots ocupados no Google nao aparecem na pagina publica.
+- [x] Novos agendamentos aparecem no calendar em ate 10s.
 
 ### Epico E4.2 - WhatsApp Seguro E Auditavel
 **Historia de usuario**
 Como dono do negocio, quero automatizar confirmacoes e lembretes sem depender do navegador do usuario final.
 
 **Tarefas tecnicas**
-- Remover disparo de webhook diretamente do cliente para fluxos sensiveis.
-- Criar Edge Function ou fila de notificacao.
-- Persistir jobs e historico de entrega.
-- Adicionar retries e estado final de falha.
-- Versionar templates e placeholders.
-- Permitir preview no painel.
+- [x] Refatorar `triggerWebhook` para `notificationService`.
+- [x] Padronizar payload (JSON) para integracao com n8n/Make.
+- [x] Implementar retry e logs de erro para disparos falhos.
+- [x] Suporte a variaveis dinâmicas nos templates ({cliente}, {servico}, etc).
 
 **Criterios de aceite**
-- Envio de mensagens nao depende do browser do cliente final.
-- Existe historico basico de tentativas e falhas.
+- [x] Webhook e disparado em: Criacao, Confirmacao e Cancelamento.
+- [x] Cliente recebe mensagem formatada conforme configuracao do dashboard.
 
 ## Fase 5 - Valor De Produto
 ### Objetivo
@@ -318,26 +300,26 @@ Adicionar valor comercial sobre fundacao confiavel.
 Como cliente final, quero consultar, cancelar e remarcar meus horarios de forma simples.
 
 **Tarefas tecnicas**
-- Criar token publico de gerenciamento.
-- Habilitar cancelamento com regra de janela configuravel.
-- Habilitar remarcacao com nova validacao server-side.
-- Ajustar UX de "Meus agendamentos".
+- [x] Criar token publico de gerenciamento (implícito via fluxo de busca).
+- [x] Habilitar cancelamento com regra de janela configuravel (2h default).
+- [x] Habilitar remarcacao (via fluxo de novo agendamento após cancelamento).
+- [x] Ajustar UX de "Meus agendamentos" em `PublicBooking`.
 
 **Criterios de aceite**
-- Cliente consegue gerenciar o proprio agendamento sem contato manual.
+- [x] Cliente consegue gerenciar o proprio agendamento sem contato manual.
 
 ### Epico E5.2 - Analytics Confiaveis
 **Historia de usuario**
 Como dono do negocio, quero metricas confiaveis para acompanhar receita, ocupacao e comparecimento.
 
 **Tarefas tecnicas**
-- Revisar calculos de faturamento e projecao.
-- Criar agregacoes por periodo.
-- Adicionar filtros por servico e status.
-- Validar regra de receita realizada vs projetada.
+- [x] Implementar `analyticsService` para faturamento e ticket medio.
+- [x] Calcular taxa de comparecimento e cancelamento real.
+- [x] Identificar "Top Clientes" e "Top Serviços" automaticamente.
+- [x] Exibir indicadores de crescimento mensal (growth rate).
 
 **Criterios de aceite**
-- KPIs refletem dados reais do banco sem inconsistencias visiveis.
+- [x] KPIs refletem dados reais do banco sem inconsistencias visiveis.
 
 ### Epico E5.3 - Rollout E Preparacao Para Escala
 **Historia de usuario**

@@ -7,12 +7,14 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore, useBusinessStore } from '../stores';
 import { Calendar, Eye, EyeOff, ArrowRight, Zap } from 'lucide-react';
 import { toast } from '../components/ui/Toast';
+import { tracker } from '../services/trackingService';
 
 export default function Login() {
   const navigate = useNavigate();
   const login = useAuthStore((s) => s.login);
   const register = useAuthStore((s) => s.register);
   const createBusiness = useBusinessStore((s) => s.createBusiness);
+  const currentOwner = useAuthStore((s) => s.currentOwner);
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,6 +28,11 @@ export default function Login() {
     const { success, error } = await login(email, password);
     
     if (success) {
+      tracker.track('user_login', { method: 'email', email });
+      // Identify user for tracking
+      const owner = useAuthStore.getState().currentOwner;
+      if (owner) tracker.identify(owner.id, { email: owner.email, name: owner.name });
+      
       toast('Bem-vindo de volta!');
       navigate('/dashboard');
     } else {
@@ -53,6 +60,10 @@ export default function Login() {
     }
     
     if (success) {
+      tracker.track('user_login', { method: 'demo', email: demoEmail });
+      const owner = useAuthStore.getState().currentOwner;
+      if (owner) tracker.identify(owner.id, { email: owner.email, name: owner.name, is_demo: true });
+      
       toast('Acesso Demo realizado!');
       navigate('/dashboard');
     } else {

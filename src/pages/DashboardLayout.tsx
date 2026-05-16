@@ -2,7 +2,7 @@
 // AgendaPro - Dashboard Layout
 // ========================================
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuthStore, useBusinessStore } from '../stores';
 import {
@@ -22,7 +22,14 @@ export default function DashboardLayout() {
   const owner = useAuthStore((s) => s.currentOwner);
   const logout = useAuthStore((s) => s.logout);
   const business = useBusinessStore((s) => s.business);
+  const isBusinessLoading = useBusinessStore((s) => s.isLoading);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isBusinessLoading && !business && owner) {
+      navigate('/onboarding');
+    }
+  }, [business, isBusinessLoading, owner, navigate]);
 
   const handleLogout = () => {
     logout();

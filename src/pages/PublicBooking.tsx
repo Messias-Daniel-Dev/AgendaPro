@@ -18,6 +18,7 @@ import {
   ChevronLeft, ChevronRight, XCircle, CheckCircle
 } from 'lucide-react';
 import { toast } from '../components/ui/Toast';
+import { googleCalendarService } from '../services/googleCalendarService';
 
 type Step = 'service' | 'date' | 'time' | 'form' | 'success' | 'my-appointments';
 
@@ -38,6 +39,7 @@ export default function PublicBooking() {
   const [formData, setFormData] = useState({ name: '', phone: '', email: '' });
   const [loading, setLoading] = useState(false);
   const [clientId, setClientId] = useState('');
+  const [blockedIntervals, setBlockedIntervals] = useState<{ start: string; end: string }[]>([]);
 
   // Load business data
   useEffect(() => {
@@ -59,6 +61,28 @@ export default function PublicBooking() {
     loadData();
   }, [slug, loadAppointments, loadBusinessBySlug]);
 
+  // Fetch Google Calendar blocks
+  useEffect(() => {
+    async function fetchBlocks() {
+      if (business?.id && selectedDate && business.syncGoogleEnabled) {
+        const blocks = await googleCalendarService.getBlockedSlots(business.id, selectedDate);
+        setBlockedIntervals(blocks);
+      } else {
+        setBlockedIntervals([]);
+      }
+    }
+    fetchBlocks();
+  }, [business?.id, selectedDate, business?.syncGoogleEnabled]);
+
+  // Realtime synchronization
+  const subscribeToAppointments = useAppointmentsStore((s) => s.subscribeToAppointments);
+  useEffect(() => {
+    if (business?.id) {
+      const unsubscribe = subscribeToAppointments(business.id);
+      return () => unsubscribe();
+    }
+  }, [business?.id, subscribeToAppointments]);
+
   // Available dates (next 30 days)
   const availableDates = useMemo(() => {
     return getNextDays(30);
@@ -75,9 +99,10 @@ export default function PublicBooking() {
       selectedService,
       business.schedule,
       appointments,
-      business.intervalMinutes
+      business.intervalMinutes,
+      blockedIntervals
     );
-  }, [business, selectedService, selectedDate, appointments]);
+  }, [business, selectedService, selectedDate, appointments, blockedIntervals]);
 
   // My appointments
   const myAppointments = useMemo(() => {
@@ -146,13 +171,25 @@ export default function PublicBooking() {
     setLoading(false);
   };
 
-  const handleCancel = (appointmentId: string, date: string, time: string) => {
+
+  const cancelAppointment = useAppointmentsStore((s) => s.cancelAppointment);
+
+  const handleCancel = async (id: string, date: string, time: string) => {
     if (!canCancel(date, time)) {
-      toast('Cancelamento não permitido com menos de 2h de antecedência.', 'error');
+      toast('Agendamentos só podem ser cancelados com 2h de antecedência.', 'error');
       return;
     }
-    cancelAppointment(appointmentId, 'cancelado');
-    toast('Agendamento cancelado.');
+
+    if (window.confirm('Tem certeza que deseja cancelar este agendamento?')) {
+      setLoading(true);
+      const success = await cancelAppointment(id);
+      if (success) {
+        toast('Agendamento cancelado com sucesso.');
+      } else {
+        toast('Erro ao cancelar agendamento.', 'error');
+      }
+      setLoading(false);
+    }
   };
 
   const handleNewBooking = () => {
